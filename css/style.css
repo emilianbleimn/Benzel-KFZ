@@ -678,6 +678,17 @@ textarea.vw__feld { resize: vertical; line-height: 1.55; }
   .faq__body { padding: 0 18px 18px; }
 }
 
+/* Hervorgehobener Ort in der Liste, wenn die Seite über eine Anzeige
+   für genau diesen Ort aufgerufen wurde (siehe js/ort.js) */
+.orte li.ist-aktiv {
+  background: var(--navy-900); border-color: var(--navy-900); color: #fff;
+  box-shadow: 0 6px 18px rgba(10, 35, 71, .22);
+}
+
+/* Ortsnamen können lang werden („Edingen-Neckarhausen"). Ohne diese Regel
+   läuft die Überschrift auf schmalen Handys aus dem Bild. */
+.eyebrow, .section__title, .hero__lead { overflow-wrap: break-word; }
+
 /* ---------- Farbschema & Druck ---------- */
 :root { color-scheme: light; }
 

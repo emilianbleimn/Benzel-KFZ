@@ -25,7 +25,7 @@
   <script>document.documentElement.classList.add("js")</script>
   <noscript><style>#preloader{display:none!important}</style></noscript>
   <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
 
   <link rel="canonical" href="https://benzel-gutachten.de/" />
   <meta property="og:url" content="https://benzel-gutachten.de/" />
@@ -301,7 +301,7 @@
 }
   </script>
 </head>
-<body>
+<body data-ort-titel="Kfz-Gutachter für {ORT} · Unfallgutachten &amp; Fahrzeugbewertung | Benzel">
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
 
   <!-- Lade-Vorschau (Splash) -->
@@ -334,12 +334,13 @@
     <section class="hero">
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="container hero__inner hero__inner--center">
-        <span class="eyebrow eyebrow--light">Unabhängiger <span class="nowrap">Kfz-Gutachter</span> in Plankstadt</span>
+        <span class="eyebrow eyebrow--light">Unabhängiger <span class="nowrap">Kfz-Gutachter</span> <span data-ort-vorlage="für {ORT}">in Plankstadt</span></span>
         <h1 class="hero__title"><span class="hero__brand">Benzel</span> KFZ-Gutachten &amp; <span>Fahrzeugbewertungen</span></h1>
 
         <p class="hero__lead">
           Nach einem Verkehrsunfall oder sonstigen Schaden prüfen wir Ihr Fahrzeug und erstellen
-          unabhängige, gerichtsfeste Gutachten – in Plankstadt und der ganzen Rhein-Neckar-Region.
+          unabhängige, gerichtsfeste Gutachten –
+          <span data-ort-vorlage="in {ORT} und Umgebung">in Plankstadt und der ganzen Rhein-Neckar-Region</span>.
         </p>
         <div class="hero__actions">
           <a href="https://schaden.autoixpert.de/G731Gws9prDf" title="Externes Schaden-Formular – öffnet in neuem Tab" class="btn btn--primary btn--lg" target="_blank" rel="noopener">
@@ -491,14 +492,15 @@
       <div class="container container--narrow">
         <div class="section__head">
           <span class="eyebrow">Einsatzgebiet</span>
-          <h2 class="section__title">Ihr Kfz-Gutachter in Plankstadt und Umgebung</h2>
-          <p class="section__sub">Wir kommen zu Ihnen – nach Hause, in die Werkstatt oder direkt zur Unfallstelle.</p>
+          <h2 class="section__title">Ihr Kfz-Gutachter <span data-ort-vorlage="für {ORT} und Umgebung">in Plankstadt und Umgebung</span></h2>
+          <p class="section__sub"><span data-ort-vorlage="Wir kommen nach {ORT}">Wir kommen zu Ihnen</span> – nach Hause, in die Werkstatt oder direkt zur Unfallstelle.</p>
         </div>
 
         <p class="region__text">
           Unser Büro liegt in der Schwetzinger Straße in <strong>Plankstadt</strong>. Von dort sind wir
           schnell im gesamten Rhein-Neckar-Raum. Begutachtet wird in der Regel dort, wo das Fahrzeug
-          steht – es muss also nicht allein für das Gutachten bewegt oder abgeschleppt werden.
+          steht – es muss also nicht allein für das Gutachten bewegt oder abgeschleppt werden.<span
+          data-ort-vorlage=" Auch in {ORT} sind wir regelmäßig unterwegs."></span>
         </p>
 
         <ul class="orte" aria-label="Orte, in denen wir regelmäßig begutachten">
@@ -575,7 +577,8 @@
             </summary>
             <div class="faq__body">
               <p>Nein. Wir begutachten dort, wo das Fahrzeug steht – bei Ihnen zu Hause, in der Werkstatt
-                 oder an der Unfallstelle. Das gilt für Plankstadt und die gesamte Umgebung.</p>
+                 oder an der Unfallstelle.
+                 <span data-ort-vorlage="Das gilt auch für {ORT} und die gesamte Umgebung.">Das gilt für Plankstadt und die gesamte Umgebung.</span></p>
             </div>
           </details>
 
@@ -693,5 +696,6 @@
     })();
   </script>
   <script src="js/referenzen.js"></script>
+  <script src="js/ort.js"></script>
 </body>
 </html>
