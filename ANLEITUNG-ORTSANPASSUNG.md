@@ -7,25 +7,51 @@ Wer über eine Anzeige für Heidelberg auf die Seite kommt, liest
 Das ist der entscheidende Punkt bei Google Ads: Jemand aus Heidelberg, der
 „Plankstadt" liest, fühlt sich nicht gemeint und springt wieder ab.
 
-## So wird der Ort übergeben
+## So wird der Ort bestimmt
 
-Der Ort steht hinten an der Adresse:
+In dieser Reihenfolge:
+
+1. **`?ort=` in der Adresse** – exakt und sofort, ohne dass Daten das Gerät verlassen
+2. **Google-Ads-Suchwort** (`?keyword=` oder `?utm_term=`) – der Ortsname wird im Text gesucht
+3. **Automatisch über die IP-Adresse** – nur wenn 1 und 2 nichts ergeben
 
 ```
 https://benzel-gutachten.de/?ort=heidelberg
-https://benzel-gutachten.de/?ort=mannheim
-https://benzel-gutachten.de/?ort=ludwigshafen
+https://benzel-gutachten.de/?keyword=kfz+gutachter+mannheim
+https://benzel-gutachten.de/              ← erkennt den Ort selbst
 ```
 
 Groß- und Kleinschreibung spielt keine Rolle, Umlaute dürfen auch umschrieben
 werden (`bruehl` funktioniert genauso wie `brühl`).
 
-Alternativ wird das Google-Ads-Suchwort durchsucht. Enthält
-`?keyword=` oder `?utm_term=` einen bekannten Ort, reicht das:
+## Die automatische Erkennung
 
-```
-https://benzel-gutachten.de/?keyword=kfz+gutachter+mannheim
-```
+Beim Aufruf der Startseite wird die ungefähre Position bei **ipwho.is**
+abgefragt. Aus den zurückgemeldeten Koordinaten wählt der Browser selbst den
+nächstgelegenen Ort aus der Liste – höchstens **25 km** entfernt.
+
+Dass der Browser rechnet und nicht einfach den gemeldeten Stadtnamen übernimmt,
+ist wichtig: Mobilfunkanbieter verorten eine IP-Adresse gern irgendwo in der
+Region statt im Wohnort. Über die Entfernung kommt trotzdem ein sinnvoller Ort
+heraus.
+
+Außerhalb der 25 km, außerhalb Deutschlands, bei einem Fehler des Dienstes oder
+wenn die Antwort länger als 2,2 Sekunden braucht, bleibt die Standardfassung mit
+Plankstadt stehen. Es geht also nie etwas kaputt.
+
+| Besucher sitzt in | Ergebnis |
+|---|---|
+| Heidelberg | für Heidelberg und Umgebung |
+| Mannheim | für Mannheim und Umgebung |
+| Karlsruhe (33 km) | Standardfassung Plankstadt |
+| Frankfurt, Stuttgart, Ausland | Standardfassung Plankstadt |
+
+**Datenschutz:** Für die Abfrage geht die IP-Adresse des Besuchers an ipwho.is.
+Das steht in der Datenschutzerklärung unter „Regionale Anpassung der Startseite".
+Es werden keine Cookies gesetzt und nichts auf dem Gerät gespeichert, deshalb
+braucht es kein Einwilligungsbanner nach § 25 TDDDG. Wird ein Ort in der Adresse
+mitgegeben, unterbleibt die Abfrage ganz – der Weg über die Anzeige ist also
+auch datenschutzseitig der sauberere.
 
 ## Einsatz in Google Ads
 
@@ -72,20 +98,18 @@ Neulußheim · Hemsbach · Viernheim · Lampertheim · Worms · Frankenthal
 
 Weitere Orte werden in `js/ort.js` ganz oben in der Liste `ORTE` ergänzt.
 
-## Warum kein automatisches Erkennen über die IP-Adresse
+## Warum der Weg über die Anzeige trotzdem besser ist
 
-Technisch ginge das, es wäre hier aber die schlechtere Lösung:
+Die automatische Erkennung ist eingebaut, aber sie ist der zweitbeste Weg:
 
-- Eine IP-Abfrage schickt die IP-Adresse des Besuchers an einen fremden
-  Dienstleister. Das ist nach DSGVO einwilligungspflichtig und würde ein
-  Cookie-Banner nötig machen. Die Seite kommt bisher ohne aus, und das ist ein
-  Vorteil, den man nicht leichtfertig aufgeben sollte.
-- Die Standortabfrage des Browsers zeigt ein Berechtigungsfenster. Das kostet
-  mehr Besucher, als die Anpassung einbringt.
-- IP-Ortung ist bei Mobilfunk ohnehin oft um zig Kilometer daneben. Das
-  Suchwort aus der Anzeige sagt viel genauer, wofür sich jemand interessiert.
+- Sie kostet eine Abfrage bei einem fremden Dienst und damit die Übermittlung
+  der IP-Adresse. Mit `?ort=` passiert das nicht.
+- Sie ist nur ungefähr. Bei Mobilfunk liegt die Ortung oft zig Kilometer daneben.
+- Sie verrät nur, **wo** jemand ist, nicht **wonach** er gesucht hat. Das
+  Suchwort aus der Anzeige ist die bessere Information.
 
-Über die Anzeige weiß man den Ort bereits – man muss ihn nur durchreichen.
+Wenn Anzeigen laufen, sollte deshalb immer `?ort=` oder `{keyword}` in der
+Ziel-URL stehen. Die automatische Erkennung ist für alle anderen Besucher da.
 
 ## Suchmaschinen
 
