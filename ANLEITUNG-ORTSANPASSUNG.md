@@ -98,6 +98,32 @@ Neulußheim · Hemsbach · Viernheim · Lampertheim · Worms · Frankenthal
 
 Weitere Orte werden in `js/ort.js` ganz oben in der Liste `ORTE` ergänzt.
 
+## Testmodus – ohne hinzufahren prüfen
+
+Hängt man `?ortstest=` an die Adresse, zeigt die Seite unten einen Kasten mit
+allem, was sie ermittelt hat: Quelle, Position, nächster Ort, Entfernung und
+Ergebnis.
+
+```
+benzel-gutachten.de/?ortstest=1                 ← was erkennt die Seite bei mir?
+benzel-gutachten.de/?ortstest=49.4094,8.6947    ← tu so, als säße ich in Heidelberg
+benzel-gutachten.de/?ortstest=49.4893,8.4673    ← Mannheim
+benzel-gutachten.de/?ortstest=49.3166,8.4336    ← Speyer
+benzel-gutachten.de/?ortstest=49.657,8.994      ← Erbach im Odenwald (zu weit)
+benzel-gutachten.de/?ortstest=1&ort=speyer      ← prüfen, dass keine IP-Abfrage läuft
+```
+
+Mit `?ortstest=1` läuft die echte Abfrage, nur eben mit Anzeige des Ergebnisses.
+Gibt man stattdessen Koordinaten an, wird die Abfrage übersprungen und so getan,
+als säße der Besucher dort – damit lässt sich jeder Ort vom Schreibtisch aus
+prüfen.
+
+Koordinaten eines beliebigen Orts bekommt man, indem man ihn bei Google Maps
+lange antippt; sie erscheinen dann oben im Suchfeld.
+
+Ohne `?ortstest=` in der Adresse erscheint der Kasten nicht. Normale Besucher
+sehen ihn also nie.
+
 ## Warum der Weg über die Anzeige trotzdem besser ist
 
 Die automatische Erkennung ist eingebaut, aber sie ist der zweitbeste Weg:

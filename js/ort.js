@@ -139,12 +139,49 @@
   }
 
   function naechsterOrt(breite, laenge) {
-    var besterOrt = "", besteKm = Infinity;
+    var name = "", km = Infinity;
     for (var i = 0; i < ORTE.length; i++) {
-      var km = entfernungKm(breite, laenge, ORTE[i][1], ORTE[i][2]);
-      if (km < besteKm) { besteKm = km; besterOrt = ORTE[i][0]; }
+      var d = entfernungKm(breite, laenge, ORTE[i][1], ORTE[i][2]);
+      if (d < km) { km = d; name = ORTE[i][0]; }
     }
-    return besteKm <= MAX_KM ? besterOrt : "";
+    return { name: name, km: km, treffer: km <= MAX_KM ? name : "" };
+  }
+
+  /* ---------- Testmodus ----------
+     Mit ?ortstest=1 zeigt die Seite unten einen Kasten mit allem, was sie
+     ermittelt hat. Mit ?ortstest=49.41,8.69 wird die IP-Abfrage übersprungen
+     und so getan, als säße der Besucher an diesen Koordinaten – damit lässt
+     sich jeder Ort prüfen, ohne hinzufahren. */
+  function testKoordinaten(wert) {
+    var teile = String(wert).split(",");
+    if (teile.length !== 2) return null;
+    var breite = parseFloat(teile[0]), laenge = parseFloat(teile[1]);
+    if (!isFinite(breite) || !isFinite(laenge)) return null;
+    if (breite < -90 || breite > 90 || laenge < -180 || laenge > 180) return null;
+    return { breite: breite, laenge: laenge };
+  }
+
+  function testKasten(zeilen) {
+    var kasten = document.createElement("div");
+    kasten.className = "ortstest";
+    var titel = document.createElement("strong");
+    titel.textContent = "Testmodus Ortserkennung";
+    kasten.appendChild(titel);
+    zeilen.forEach(function (zeile) {
+      var p = document.createElement("p");
+      var b = document.createElement("b");
+      b.textContent = zeile[0] + ": ";
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(String(zeile[1])));
+      kasten.appendChild(p);
+    });
+    var weg = document.createElement("button");
+    weg.type = "button";
+    weg.className = "ortstest__zu";
+    weg.textContent = "schließen";
+    weg.addEventListener("click", function () { kasten.remove(); });
+    kasten.appendChild(weg);
+    document.body.appendChild(kasten);
   }
 
   function anwenden(ort) {
@@ -169,9 +206,13 @@
     document.documentElement.setAttribute("data-ort", ort);
   }
 
-  /* Automatische Erkennung. Läuft nur, wenn kein Ort in der Adresse steht. */
-  function automatisch() {
-    if (!window.fetch || !window.AbortController) return;
+  /* Automatische Erkennung. Läuft nur, wenn kein Ort in der Adresse steht.
+     bericht() wird im Testmodus mit dem Zwischenstand aufgerufen. */
+  function automatisch(bericht) {
+    if (!window.fetch || !window.AbortController) {
+      if (bericht) bericht(["Browser", "kann kein fetch – Standardfassung"]);
+      return;
+    }
 
     var abbruch = new AbortController();
     var uhr = setTimeout(function () { abbruch.abort(); }, ZEITLIMIT_MS);
@@ -184,27 +225,72 @@
       .then(function (antwort) { return antwort.ok ? antwort.json() : null; })
       .then(function (daten) {
         clearTimeout(uhr);
-        if (!daten || daten.success === false) return;
+        if (!daten || daten.success === false) {
+          if (bericht) bericht(["Dienst", "keine brauchbare Antwort – Standardfassung"]);
+          return;
+        }
         /* Außerhalb Deutschlands gar nicht erst suchen */
-        if (daten.country_code && daten.country_code !== "DE") return;
+        if (daten.country_code && daten.country_code !== "DE") {
+          if (bericht) bericht(["Land", String(daten.country_code) + " – nicht Deutschland, Standardfassung"]);
+          return;
+        }
         var breite = parseFloat(daten.latitude), laenge = parseFloat(daten.longitude);
-        if (!isFinite(breite) || !isFinite(laenge)) return;
-        var ort = naechsterOrt(breite, laenge);
-        if (ort) anwenden(ort);
+        if (!isFinite(breite) || !isFinite(laenge)) {
+          if (bericht) bericht(["Dienst", "keine Koordinaten – Standardfassung"]);
+          return;
+        }
+        auswerten(breite, laenge, "IP-Abfrage bei ipwho.is", bericht);
       })
-      .catch(function () { clearTimeout(uhr); /* Standardfassung bleibt stehen */ });
+      .catch(function () {
+        clearTimeout(uhr);
+        if (bericht) bericht(["Dienst", "nicht erreichbar oder zu langsam – Standardfassung"]);
+      });
+  }
+
+  function auswerten(breite, laenge, quelle, bericht) {
+    var naechster = naechsterOrt(breite, laenge);
+    if (naechster.treffer) anwenden(naechster.treffer);
+    if (bericht) {
+      bericht(
+        ["Quelle", quelle],
+        ["Position", breite.toFixed(4) + ", " + laenge.toFixed(4)],
+        ["Nächster Ort", naechster.name + " (" + naechster.km.toFixed(1) + " km)"],
+        ["Grenze", MAX_KM + " km"],
+        ["Ergebnis", naechster.treffer
+          ? "angepasst auf " + naechster.treffer
+          : "zu weit entfernt – Standardfassung Plankstadt"]
+      );
+    }
   }
 
   function start() {
+    var test = parameter("ortstest");
+    var zeilen = [];
+    var bericht = test ? function () {
+      for (var i = 0; i < arguments.length; i++) zeilen.push(arguments[i]);
+      testKasten(zeilen.splice(0, zeilen.length));
+    } : null;
+
     var ort = ortAusParameter(parameter("ort"))
       || ortAusText(parameter("keyword"))
       || ortAusText(parameter("utm_term"));
 
     if (ort) {
       anwenden(ort);
-    } else {
-      automatisch();
+      if (bericht) bericht(["Quelle", "Ort aus der Adresse"],
+                           ["Ergebnis", "angepasst auf " + ort],
+                           ["IP-Abfrage", "findet nicht statt"]);
+      return;
     }
+
+    /* Testkoordinaten statt echter IP-Abfrage */
+    var punkt = test ? testKoordinaten(test) : null;
+    if (punkt) {
+      auswerten(punkt.breite, punkt.laenge, "Testkoordinaten aus der Adresse", bericht);
+      return;
+    }
+
+    automatisch(bericht);
   }
 
   if (document.readyState === "loading") {
